@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="User Behavior Analytics — Predict e-commerce purchase behavior using Machine Learning." />
+    <title>User Behavior Analytics | ML Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- ──── Animated background particles ──── -->
+    <div class="bg-particles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- ──── Header ──── -->
+    <header class="header" id="header">
+        <div class="header__logo">
+            <svg class="header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>UBA</span>
+        </div>
+        <nav class="header__nav">
+            <a href="#predict-section" class="header__link">Predict</a>
+            <a href="#about-section" class="header__link">About</a>
+        </nav>
+        <div class="header__status" id="api-status">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Checking API…</span>
+        </div>
+    </header>
+
+    <!-- ──── Hero ──── -->
+    <section class="hero" id="hero">
+        <h1 class="hero__title">
+            User Behavior <span class="gradient-text">Analytics</span>
+        </h1>
+        <p class="hero__subtitle">
+            Predict whether an e-commerce user will <strong>purchase</strong> — powered by Machine Learning.
+        </p>
+        <a href="#predict-section" class="btn btn--primary hero__cta" id="hero-cta">
+            Start Predicting
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+    </section>
+
+    <!-- ──── Prediction Section ──── -->
+    <section class="section" id="predict-section">
+        <h2 class="section__title">Prediction Console</h2>
+        <p class="section__desc">Fill in user behaviour features and hit <strong>Predict</strong>.</p>
+
+        <div class="console-grid">
+            <!-- ── Input Form ── -->
+            <div class="glass-card form-card" id="form-card">
+                <form id="prediction-form" autocomplete="off">
+
+                    <!-- Browsing Behaviour -->
+                    <fieldset class="fieldset">
+                        <legend class="fieldset__legend">Browsing Behaviour</legend>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="device_type">Device Type</label>
+                                <select id="device_type" name="device_type" required>
+                                    <option value="0">Desktop</option>
+                                    <option value="1">Mobile</option>
+                                    <option value="2">Tablet</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="user_type">User Type</label>
+                                <select id="user_type" name="user_type" required>
+                                    <option value="0">New</option>
+                                    <option value="1">Returning</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="marketing_channel">Marketing Channel</label>
+                                <select id="marketing_channel" name="marketing_channel" required>
+                                    <option value="0">Direct</option>
+                                    <option value="1">Email</option>
+                                    <option value="2">Organic</option>
+                                    <option value="3">Paid</option>
+                                    <option value="4">Social</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pages_viewed">Pages Viewed</label>
+                                <input type="number" id="pages_viewed" name="pages_viewed" value="8" min="0" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="time_on_site_sec">Time on Site (sec)</label>
+                                <input type="number" id="time_on_site_sec" name="time_on_site_sec" value="450" min="0" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="session_duration_bucket">Session Duration</label>
+                                <select id="session_duration_bucket" name="session_duration_bucket" required>
+                                    <option value="0">Short</option>
+                                    <option value="1">Medium</option>
+                                    <option value="2" selected>Long</option>
+                                    <option value="3">Very Long</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Product & Transaction -->
+                    <fieldset class="fieldset">
+                        <legend class="fieldset__legend">Product & Transaction</legend>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="product_category">Product Category</label>
+                                <input type="number" id="product_category" name="product_category" value="3" min="0" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="unit_price">Unit Price ($)</label>
+                                <input type="number" id="unit_price" name="unit_price" value="150" min="0" step="0.01" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="quantity">Quantity</label>
+                                <input type="number" id="quantity" name="quantity" value="2" min="1" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="discount_percent">Discount %</label>
+                                <input type="number" id="discount_percent" name="discount_percent" value="10" min="0" max="100" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="discount_amount">Discount Amount ($)</label>
+                                <input type="number" id="discount_amount" name="discount_amount" value="30" min="0" step="0.01" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="revenue">Revenue ($)</label>
+                                <input type="number" id="revenue" name="revenue" value="270" min="0" step="0.01" required />
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Cart & Engagement -->
+                    <fieldset class="fieldset">
+                        <legend class="fieldset__legend">Cart & Engagement</legend>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="added_to_cart">Added to Cart</label>
+                                <select id="added_to_cart" name="added_to_cart" required>
+                                    <option value="0">No</option>
+                                    <option value="1" selected>Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cart_abandoned">Cart Abandoned</label>
+                                <select id="cart_abandoned" name="cart_abandoned" required>
+                                    <option value="0" selected>No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rating">Rating</label>
+                                <input type="number" id="rating" name="rating" value="4.5" min="0" max="5" step="0.1" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="review_helpful_votes">Helpful Votes</label>
+                                <input type="number" id="review_helpful_votes" name="review_helpful_votes" value="3" min="0" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="payment_method">Payment Method</label>
+                                <select id="payment_method" name="payment_method" required>
+                                    <option value="0">Credit Card</option>
+                                    <option value="1" selected>Debit Card</option>
+                                    <option value="2">PayPal</option>
+                                    <option value="3">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Visit Details -->
+                    <fieldset class="fieldset">
+                        <legend class="fieldset__legend">Visit Details</legend>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="visit_day">Day</label>
+                                <input type="number" id="visit_day" name="visit_day" value="15" min="1" max="31" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="visit_month">Month</label>
+                                <input type="number" id="visit_month" name="visit_month" value="6" min="1" max="12" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="visit_weekday">Weekday</label>
+                                <select id="visit_weekday" name="visit_weekday" required>
+                                    <option value="0">Monday</option>
+                                    <option value="1">Tuesday</option>
+                                    <option value="2" selected>Wednesday</option>
+                                    <option value="3">Thursday</option>
+                                    <option value="4">Friday</option>
+                                    <option value="5">Saturday</option>
+                                    <option value="6">Sunday</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="visit_season">Season</label>
+                                <select id="visit_season" name="visit_season" required>
+                                    <option value="0">Winter</option>
+                                    <option value="1" selected>Spring</option>
+                                    <option value="2">Summer</option>
+                                    <option value="3">Autumn</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="revenue_normalized">Revenue (Norm.)</label>
+                                <input type="number" id="revenue_normalized" name="revenue_normalized" value="0.35" min="0" step="0.01" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="location">Location ID</label>
+                                <input type="number" id="location" name="location" value="42" min="0" required />
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn--primary btn--full" id="predict-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        Predict
+                    </button>
+                </form>
+            </div>
+
+            <!-- ── Results Panel ── -->
+            <div class="results-col">
+                <!-- Result card -->
+                <div class="glass-card result-card hidden" id="result-card">
+                    <h3 class="result-card__title">Prediction Result</h3>
+
+                    <div class="gauge-wrapper" id="gauge-wrapper">
+                        <svg class="gauge" viewBox="0 0 200 120">
+                            <path class="gauge__bg" d="M 20 100 A 80 80 0 0 1 180 100" />
+                            <path class="gauge__fill" id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" />
+                        </svg>
+                        <div class="gauge__label" id="gauge-label">—%</div>
+                    </div>
+
+                    <div class="result-badge" id="result-badge">
+                        <span class="result-badge__icon" id="result-icon">—</span>
+                        <span class="result-badge__text" id="result-text">Awaiting prediction</span>
+                    </div>
+
+                    <div class="result-details" id="result-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Confidence</span>
+                            <span class="detail-value" id="detail-confidence">—</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Probability</span>
+                            <span class="detail-value" id="detail-probability">—</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Class</span>
+                            <span class="detail-value" id="detail-class">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error card -->
+                <div class="glass-card error-card hidden" id="error-card">
+                    <h3 class="error-card__title">⚠ Error</h3>
+                    <p id="error-message">Something went wrong.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ──── About Section ──── -->
+    <section class="section section--dark" id="about-section">
+        <h2 class="section__title">How It Works</h2>
+        <div class="steps-grid">
+            <div class="step-card glass-card">
+                <div class="step-card__num">1</div>
+                <h3>Input Features</h3>
+                <p>Enter user browsing behaviour, product info, and engagement metrics.</p>
+            </div>
+            <div class="step-card glass-card">
+                <div class="step-card__num">2</div>
+                <h3>ML Processing</h3>
+                <p>Features are scaled and fed into a trained Random Forest model.</p>
+            </div>
+            <div class="step-card glass-card">
+                <div class="step-card__num">3</div>
+                <h3>Get Result</h3>
+                <p>Receive a purchase prediction with confidence and probability.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ──── Footer ──── -->
+    <footer class="footer">
+        <p>&copy; 2024 User Behavior Analytics &mdash; ML Prototype</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
