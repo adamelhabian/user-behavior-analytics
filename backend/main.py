@@ -35,9 +35,9 @@ async def lifespan(app: FastAPI):
         _model = load_saved_model()
         _scaler = load_scaler()
         set_model(_model, _scaler)
-        print("✅ Model and scaler loaded successfully.")
+        print("[INFO] Model and scaler loaded successfully.")
     except FileNotFoundError as exc:
-        print(f"⚠️  {exc} — predictions will be unavailable until the model is trained.")
+        print(f"[WARNING] {exc} -- predictions will be unavailable until the model is trained.")
     yield
 
 
