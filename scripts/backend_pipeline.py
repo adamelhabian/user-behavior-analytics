@@ -10,6 +10,9 @@ from pathlib import Path
 import joblib
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, StandardScaler
+import matplotlib.pyplot as plt
+
+from matplotlib.colors import ListedColormap
 
 # Models for comparison
 from sklearn.linear_model import LogisticRegression
@@ -112,7 +115,7 @@ def run():
             best_model_name = name
             best_model = model
             
-    print(f"\n🏆 Best Model Selected: {best_model_name} (F1: {best_f1:.4f})")
+    print(f"\n--- Best Model Selected: {best_model_name} (F1: {best_f1:.4f})")
     
     # 9. Evaluate Best Model
     y_pred = best_model.predict(X_test)
@@ -131,6 +134,46 @@ def run():
     processed_dir = Path(__file__).parent.parent / "data" / "processed"
     processed_dir.mkdir(exist_ok=True)
     pd.concat([X, y], axis=1).to_csv(processed_dir / "processed_data.csv", index=False)
+    
+    # 11. Generate Decision Boundary Visualization for Frontend
+    print("\nGenerating Decision Boundary Visualization...")
+    feat1 = "pages_viewed"
+    feat2 = "revenue"
+    
+    if feat1 in X.columns and feat2 in X.columns:
+        X_vis = X_train[[feat1, feat2]]
+        y_vis = y_train
+        
+        clf_vis = DecisionTreeClassifier(max_depth=4, random_state=42)
+        clf_vis.fit(X_vis, y_vis)
+        
+        plt.figure(figsize=(10, 6))
+        
+        x_min, x_max = X_test[feat1].min() - 0.5, X_test[feat1].max() + 0.5
+        y_min, y_max = X_test[feat2].min() - 0.5, X_test[feat2].max() + 0.5
+        hx = (x_max - x_min) / 200.0
+        hy = (y_max - y_min) / 200.0
+        xx, yy = np.meshgrid(np.arange(x_min, x_max, hx), np.arange(y_min, y_max, hy))
+        
+        Z = clf_vis.predict(np.c_[xx.ravel(), yy.ravel()])
+        Z = Z.reshape(xx.shape)
+        
+        cmap_light = ListedColormap(['#f87171', '#34d399']) # red and green
+        cmap_bold  = ListedColormap(['#991b1b', '#065f46'])
+        plt.contourf(xx, yy, Z, alpha=0.3, cmap=cmap_light)
+        
+        plt.scatter(X_test[feat1], X_test[feat2], c=y_test, cmap=cmap_bold, edgecolor='k', s=20, alpha=0.8)
+        
+        plt.xlim(xx.min(), xx.max())
+        plt.ylim(yy.min(), yy.max())
+        plt.title("Decision Boundary (Pages Viewed vs Revenue)")
+        plt.xlabel(f"{feat1} (Scaled)")
+        plt.ylabel(f"{feat2} (Scaled)")
+        
+        frontend_dir = Path(__file__).parent.parent / "frontend"
+        plt.savefig(frontend_dir / "decision_boundary.png", dpi=150, bbox_inches='tight')
+        plt.close()
+        print("Saved decision_boundary.png to frontend directory.")
     
     print("\n=== Pipeline Complete: Best Model and Preprocessors saved to models/ ===")
 

@@ -282,8 +282,51 @@
         </div>
     </section>
 
+    <!-- ──── EDA Section ──── -->
+    <section class="section" id="eda-section">
+        <h2 class="section__title">Exploratory Data Analysis (EDA)</h2>
+        <p class="section__desc">Key insights discovered in our dataset using Seaborn.</p>
+        <div class="eda-grid">
+            <div class="glass-card eda-card">
+                <h3>Purchase Distribution</h3>
+                <img src="eda_countplot.png" alt="Purchase Countplot" />
+            </div>
+            <div class="glass-card eda-card">
+                <h3>Feature Correlation</h3>
+                <img src="eda_correlation.png" alt="Correlation Heatmap" />
+            </div>
+            <div class="glass-card eda-card">
+                <h3>Time on Site vs Purchase</h3>
+                <img src="eda_boxplot.png" alt="Time on Site Boxplot" />
+            </div>
+        </div>
+    </section>
+
+    <!-- ──── Visualization Section ──── -->
+    <section class="section section--dark" id="vis-section">
+        <h2 class="section__title">Data Scatter & Decision Boundary</h2>
+        <p class="section__desc">Visualizing how our ML model separates customers who purchased vs didn't based on their Pages Viewed and Revenue.</p>
+        <div class="vis-container glass-card">
+            <img src="decision_boundary.png" alt="Decision Boundary Scatter Plot" class="vis-image" />
+        </div>
+    </section>
+
+    <!-- ──── Interactive Sigmoid Section ──── -->
+    <section class="section" id="sigmoid-section">
+        <h2 class="section__title">Interactive Sigmoid Function</h2>
+        <p class="section__desc">See how Logistic Regression translates a raw score into a probability between 0 and 1.</p>
+        <div class="glass-card sigmoid-card">
+            <canvas id="sigmoidCanvas" width="600" height="300"></canvas>
+            <div class="sigmoid-controls">
+                <label for="zSlider">Model Raw Score (z): <span id="zValue">0.0</span></label>
+                <input type="range" id="zSlider" min="-6" max="6" step="0.1" value="0">
+                <div class="sigmoid-result">Purchase Probability: <strong id="pValue">50.0%</strong></div>
+            </div>
+        </div>
+    </section>
+
     <!-- ──── About Section ──── -->
-    <section class="section section--dark" id="about-section">
+    <section class="section" id="about-section">
         <h2 class="section__title">How It Works</h2>
         <div class="steps-grid">
             <div class="step-card glass-card">

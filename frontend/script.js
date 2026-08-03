@@ -188,3 +188,119 @@ form.addEventListener("submit", async (e) => {
         predictBtn.innerHTML = originalText;
     }
 });
+
+// ═══════════════════════════════════════════════════════════════
+// Interactive Sigmoid Canvas
+// ═══════════════════════════════════════════════════════════════
+
+const canvas = document.getElementById("sigmoidCanvas");
+if (canvas) {
+    const ctx = canvas.getContext("2d");
+    const slider = document.getElementById("zSlider");
+    const zValueSpan = document.getElementById("zValue");
+    const pValueStrong = document.getElementById("pValue");
+
+    function sigmoid(z) {
+        return 1 / (1 + Math.exp(-z));
+    }
+
+    function drawSigmoid(currentZ) {
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+
+        const padding = 40;
+        const drawWidth = width - padding * 2;
+        const drawHeight = height - padding * 2;
+        
+        // Define ranges
+        const minZ = -6;
+        const maxZ = 6;
+        
+        function getX(z) {
+            return padding + ((z - minZ) / (maxZ - minZ)) * drawWidth;
+        }
+        function getY(p) {
+            return padding + drawHeight - (p * drawHeight);
+        }
+
+        // Draw Grid and Axes
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.lineWidth = 1;
+        
+        // X-axis (y=0 in sigmoid)
+        ctx.beginPath();
+        ctx.moveTo(padding, getY(0));
+        ctx.lineTo(padding + drawWidth, getY(0));
+        ctx.stroke();
+
+        // Y-axis (z=0)
+        ctx.beginPath();
+        ctx.moveTo(getX(0), padding);
+        ctx.lineTo(getX(0), padding + drawHeight);
+        ctx.stroke();
+        
+        // y=1 line
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padding, getY(1));
+        ctx.lineTo(padding + drawWidth, getY(1));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw Labels
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "14px Inter";
+        ctx.fillText("Probability = 1", padding - 10, getY(1) - 10);
+        ctx.fillText("Probability = 0", padding - 10, getY(0) + 20);
+        ctx.fillText("z = 0", getX(0) + 10, padding + drawHeight + 20);
+
+        // Draw Sigmoid Curve
+        ctx.beginPath();
+        for (let z = minZ; z <= maxZ; z += 0.1) {
+            const x = getX(z);
+            const y = getY(sigmoid(z));
+            if (z === minZ) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#8b5cf6"; // accent-2
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Draw current point
+        const p = sigmoid(currentZ);
+        const pointX = getX(currentZ);
+        const pointY = getY(p);
+
+        // Guide lines for point
+        ctx.strokeStyle = "rgba(52,211,153,0.5)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(pointX, getY(0));
+        ctx.lineTo(pointX, pointY);
+        ctx.lineTo(padding, pointY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dot
+        ctx.beginPath();
+        ctx.arc(pointX, pointY, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "#34d399"; // accent-green
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        // Update text
+        zValueSpan.textContent = currentZ.toFixed(1);
+        pValueStrong.textContent = (p * 100).toFixed(1) + "%";
+    }
+
+    slider.addEventListener("input", (e) => {
+        drawSigmoid(parseFloat(e.target.value));
+    });
+
+    // Initial draw
+    drawSigmoid(0);
+}
