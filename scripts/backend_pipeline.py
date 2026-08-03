@@ -49,73 +49,58 @@ def run():
         df["engagement_score"] = df["pages_viewed"] * df["time_on_site_sec"]
     if "discount_amount" in df.columns and "unit_price" in df.columns and "quantity" in df.columns:
         df["discount_ratio"] = df["discount_amount"] / (df["unit_price"] * df["quantity"] + 1)
-    if "revenue" in df.columns and "pages_viewed" in df.columns:
-        df["revenue_per_page"] = df["revenue"] / (df["pages_viewed"] + 1)
-    if "revenue" in df.columns:
-        df["is_high_value"] = (df["revenue"] > df["revenue"].median()).astype(int)
+    # Remove leaky features
+    leakage_columns = ["revenue", "revenue_normalized", "review_helpful_votes", "cart_abandoned"]
+    df = df.drop(columns=[c for c in leakage_columns if c in df.columns])
 
-    # 4. Encoding
+    # 5. Split Features & Target FIRST (to prevent data leakage)
+    target = "purchased"
+    y = df[target]
+    X = df.drop(columns=[target])
+    
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    print(f"Train set: {X_train.shape}, Test set: {X_test.shape}")
+
+    # 6. Encoding (fit on train, transform both)
     cat_cols = ["device_type", "user_type", "marketing_channel", "product_category", 
                 "payment_method", "visit_season", "session_duration_bucket"]
     
     encoders = {}
     for col in cat_cols:
-        if col in df.columns and not pd.api.types.is_numeric_dtype(df[col]):
+        if col in X_train.columns and not pd.api.types.is_numeric_dtype(X_train[col]):
             le = LabelEncoder()
-            df[col] = le.fit_transform(df[col].astype(str))
+            X_train[col] = le.fit_transform(X_train[col].astype(str))
+            X_test[col] = le.transform(X_test[col].astype(str))
             encoders[col] = le
             
-    # 5. Split Features & Target
-    target = "purchased"
-    y = df[target]
-    X = df.drop(columns=[target])
-    
-    # 6. Scaling
+    # 7. Scaling (fit on train, transform both)
     num_cols = ["unit_price", "quantity", "discount_percent", "discount_amount", 
-                "revenue", "pages_viewed", "time_on_site_sec", "added_to_cart", 
-                "cart_abandoned", "rating", "review_helpful_votes", "visit_day", 
-                "visit_month", "visit_weekday", "revenue_normalized", "location",
-                "engagement_score", "discount_ratio", "revenue_per_page"]
+                "pages_viewed", "time_on_site_sec", "added_to_cart", 
+                "rating", "visit_day", 
+                "visit_month", "visit_weekday", "location",
+                "engagement_score", "discount_ratio"]
     
-    # Only scale columns that exist in X
-    scale_cols = [c for c in num_cols if c in X.columns]
+    scale_cols = [c for c in num_cols if c in X_train.columns]
     
     scaler = StandardScaler()
-    X[scale_cols] = scaler.fit_transform(X[scale_cols])
+    X_train[scale_cols] = scaler.fit_transform(X_train[scale_cols])
+    X_test[scale_cols] = scaler.transform(X_test[scale_cols])
     
-    # 7. Train/Test Split
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-    print(f"Train set: {X_train.shape}, Test set: {X_test.shape}")
+    feature_order = list(X_train.columns)
     
-    # 8. Train & Compare Models
-    print("\nTraining and comparing models...")
-    models = {
-        "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
-        "Decision Tree": DecisionTreeClassifier(random_state=42),
-        "Random Forest": RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1),
-        "Gradient Boosting": GradientBoostingClassifier(random_state=42),
-        "XGBoost": XGBClassifier(use_label_encoder=False, eval_metric='logloss', random_state=42)
-    }
+    print("\nTraining Logistic Regression model...")
+    model = LogisticRegression(max_iter=1000, random_state=42)
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
     
-    best_model_name = None
-    best_model = None
-    best_f1 = 0
+    acc = accuracy_score(y_test, y_pred)
+    f1 = f1_score(y_test, y_pred)
+    print(f"Logistic Regression -> Accuracy: {acc:.4f} | F1-Score: {f1:.4f}")
     
-    for name, model in models.items():
-        model.fit(X_train, y_train)
-        y_pred = model.predict(X_test)
-        
-        acc = accuracy_score(y_test, y_pred)
-        f1 = f1_score(y_test, y_pred)
-        
-        print(f"{name} -> Accuracy: {acc:.4f} | F1-Score: {f1:.4f}")
-        
-        if f1 > best_f1:
-            best_f1 = f1
-            best_model_name = name
-            best_model = model
+    best_model_name = "Logistic Regression"
+    best_model = model
             
-    print(f"\n--- Best Model Selected: {best_model_name} (F1: {best_f1:.4f})")
+    print(f"\n--- Best Model Selected: {best_model_name} (F1: {f1:.4f})")
     
     # 9. Evaluate Best Model
     y_pred = best_model.predict(X_test)
@@ -129,6 +114,7 @@ def run():
     joblib.dump(scaler, models_dir / "scaler.joblib")
     if encoders:
         joblib.dump(encoders, models_dir / "encoders.joblib")
+    joblib.dump(feature_order, models_dir / "feature_order.joblib")
         
     # Save processed data as well
     processed_dir = Path(__file__).parent.parent / "data" / "processed"
@@ -138,13 +124,13 @@ def run():
     # 11. Generate Decision Boundary Visualization for Frontend
     print("\nGenerating Decision Boundary Visualization...")
     feat1 = "pages_viewed"
-    feat2 = "revenue"
+    feat2 = "time_on_site_sec"
     
-    if feat1 in X.columns and feat2 in X.columns:
+    if feat1 in X_train.columns and feat2 in X_train.columns:
         X_vis = X_train[[feat1, feat2]]
         y_vis = y_train
         
-        clf_vis = DecisionTreeClassifier(max_depth=4, random_state=42)
+        clf_vis = LogisticRegression(max_iter=1000, random_state=42)
         clf_vis.fit(X_vis, y_vis)
         
         plt.figure(figsize=(10, 6))

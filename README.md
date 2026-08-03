@@ -101,11 +101,17 @@ This will automatically evaluate multiple models, select the best one, and save 
 
 ## 🌐 Running the Web Application
 
-Start the FastAPI development server:
+The application is served by a **FastAPI** backend, which also hosts the static HTML/JS/CSS frontend.
 
+### Start the Application
+
+1. Start the FastAPI backend:
 ```bash
-uvicorn backend.main:app --reload --port 8000
+python -m uvicorn backend.main:app --reload
 ```
 
-- **Interactive API Documentation (Swagger)**: Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **Frontend Dashboard**: Open [http://127.0.0.1:8000/app/](http://127.0.0.1:8000/app/) in your browser.
+2. **Access the Web Interface:**
+Open your browser and navigate to:
+**[http://localhost:8000/app/](http://localhost:8000/app/)**
+
+*(Note: The API documentation is available at `http://localhost:8000/docs`)*

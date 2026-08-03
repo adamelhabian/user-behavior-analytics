@@ -140,10 +140,6 @@
                                 <label for="discount_amount">Discount Amount ($)</label>
                                 <input type="number" id="discount_amount" name="discount_amount" value="30" min="0" step="0.01" required />
                             </div>
-                            <div class="form-group">
-                                <label for="revenue">Revenue ($)</label>
-                                <input type="number" id="revenue" name="revenue" value="270" min="0" step="0.01" required />
-                            </div>
                         </div>
                     </fieldset>
 
@@ -159,19 +155,8 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="cart_abandoned">Cart Abandoned</label>
-                                <select id="cart_abandoned" name="cart_abandoned" required>
-                                    <option value="0" selected>No</option>
-                                    <option value="1">Yes</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
                                 <label for="rating">Rating</label>
                                 <input type="number" id="rating" name="rating" value="4.5" min="0" max="5" step="0.1" required />
-                            </div>
-                            <div class="form-group">
-                                <label for="review_helpful_votes">Helpful Votes</label>
-                                <input type="number" id="review_helpful_votes" name="review_helpful_votes" value="3" min="0" required />
                             </div>
                             <div class="form-group">
                                 <label for="payment_method">Payment Method</label>
@@ -219,10 +204,6 @@
                                     <option value="2">Summer</option>
                                     <option value="3">Autumn</option>
                                 </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="revenue_normalized">Revenue (Norm.)</label>
-                                <input type="number" id="revenue_normalized" name="revenue_normalized" value="0.35" min="0" step="0.01" required />
                             </div>
                             <div class="form-group">
                                 <label for="location">Location ID</label>
@@ -282,48 +263,7 @@
         </div>
     </section>
 
-    <!-- ──── EDA Section ──── -->
-    <section class="section" id="eda-section">
-        <h2 class="section__title">Exploratory Data Analysis (EDA)</h2>
-        <p class="section__desc">Key insights discovered in our dataset using Seaborn.</p>
-        <div class="eda-grid">
-            <div class="glass-card eda-card">
-                <h3>Purchase Distribution</h3>
-                <img src="eda_countplot.png" alt="Purchase Countplot" />
-            </div>
-            <div class="glass-card eda-card">
-                <h3>Feature Correlation</h3>
-                <img src="eda_correlation.png" alt="Correlation Heatmap" />
-            </div>
-            <div class="glass-card eda-card">
-                <h3>Time on Site vs Purchase</h3>
-                <img src="eda_boxplot.png" alt="Time on Site Boxplot" />
-            </div>
-        </div>
-    </section>
 
-    <!-- ──── Visualization Section ──── -->
-    <section class="section section--dark" id="vis-section">
-        <h2 class="section__title">Data Scatter & Decision Boundary</h2>
-        <p class="section__desc">Visualizing how our ML model separates customers who purchased vs didn't based on their Pages Viewed and Revenue.</p>
-        <div class="vis-container glass-card">
-            <img src="decision_boundary.png" alt="Decision Boundary Scatter Plot" class="vis-image" />
-        </div>
-    </section>
-
-    <!-- ──── Interactive Sigmoid Section ──── -->
-    <section class="section" id="sigmoid-section">
-        <h2 class="section__title">Interactive Sigmoid Function</h2>
-        <p class="section__desc">See how Logistic Regression translates a raw score into a probability between 0 and 1.</p>
-        <div class="glass-card sigmoid-card">
-            <canvas id="sigmoidCanvas" width="600" height="300"></canvas>
-            <div class="sigmoid-controls">
-                <label for="zSlider">Model Raw Score (z): <span id="zValue">0.0</span></label>
-                <input type="range" id="zSlider" min="-6" max="6" step="0.1" value="0">
-                <div class="sigmoid-result">Purchase Probability: <strong id="pValue">50.0%</strong></div>
-            </div>
-        </div>
-    </section>
 
     <!-- ──── About Section ──── -->
     <section class="section" id="about-section">
