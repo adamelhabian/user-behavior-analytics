@@ -14,9 +14,15 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.utils import MODELS_DIR, setup_logger
-
-logger = setup_logger(__name__)
+import logging
+MODELS_DIR = Path(__file__).parent.parent.parent / "models"
+logger = logging.getLogger(__name__)
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    formatter = logging.Formatter("%(asctime)s | %(name)s | %(levelname)s | %(message)s")
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+logger.setLevel(logging.INFO)
 
 
 # ---------------------------------------------------------------------------

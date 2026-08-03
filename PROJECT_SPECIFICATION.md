@@ -182,23 +182,29 @@ user-behavior-analytics/
 
 ├── notebooks/
 
-│ ├── 01\_data\_understanding.ipynb
+│ └── simple_pipeline.ipynb
 
-│ ├── 02\_eda.ipynb
+│
 
-│ ├── 03\_preprocessing.ipynb
+├── scripts/
 
-│ └── 04\_model\_training.ipynb
+│ └── backend_pipeline.py
+
+│
+
+├── models/
+
+│ └── model.joblib
 
 │
 
 ├── src/
 
-│ ├── data\_processing.py
+│ ├── data_processing.py
 
-│ ├── feature\_engineering.py
+│ ├── feature_engineering.py
 
-│ ├── model\_training.py
+│ ├── model_training.py
 
 │ ├── evaluation.py
 
@@ -206,9 +212,6 @@ user-behavior-analytics/
 
 │
 
-├── models/
-
-│ └── model.joblib
 
 │
 
@@ -234,9 +237,7 @@ user-behavior-analytics/
 
 │
 
-├── tests/
 
-│
 
 ├── requirements.txt
 
@@ -549,30 +550,18 @@ Send request to FastAPI.
 Display result.
 
 \## handle\_errors()
+## handle_errors()
 
 Handle API errors.
 
-\---
+---
 
-\# Phase 8: Testing
+-
 
-Test:
-
-\- Data pipeline
-
-\- Model prediction
-
-\- API endpoints
-
-\- Frontend integration
-
-\---
-
-\# Coding Rules
+# Coding Rules
 
 Follow:
 
-\- Clean code principles
 
 \- PEP8
 

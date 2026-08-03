@@ -84,6 +84,7 @@
                                     <option value="2">Organic</option>
                                     <option value="3">Paid</option>
                                     <option value="4">Social</option>
+                                    <option value="5">Other</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -97,10 +98,10 @@
                             <div class="form-group">
                                 <label for="session_duration_bucket">Session Duration</label>
                                 <select id="session_duration_bucket" name="session_duration_bucket" required>
-                                    <option value="0">Short</option>
-                                    <option value="1">Medium</option>
-                                    <option value="2" selected>Long</option>
-                                    <option value="3">Very Long</option>
+                                    <option value="0">Long</option>
+                                    <option value="1">Short</option>
+                                    <option value="2">Very Long</option>
+                                    <option value="3">Very Short</option>
                                 </select>
                             </div>
                         </div>
@@ -112,7 +113,16 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="product_category">Product Category</label>
-                                <input type="number" id="product_category" name="product_category" value="3" min="0" required />
+                                <select id="product_category" name="product_category" required>
+                                    <option value="0">Category 0</option>
+                                    <option value="1">Category 1</option>
+                                    <option value="2">Category 2</option>
+                                    <option value="3" selected>Category 3</option>
+                                    <option value="4">Category 4</option>
+                                    <option value="5">Category 5</option>
+                                    <option value="6">Category 6</option>
+                                    <option value="7">Category 7</option>
+                                </select>
                             </div>
                             <div class="form-group">
                                 <label for="unit_price">Unit Price ($)</label>
@@ -169,7 +179,9 @@
                                     <option value="0">Credit Card</option>
                                     <option value="1" selected>Debit Card</option>
                                     <option value="2">PayPal</option>
-                                    <option value="3">Other</option>
+                                    <option value="3">Bank Transfer</option>
+                                    <option value="4">Crypto</option>
+                                    <option value="5">Other</option>
                                 </select>
                             </div>
                         </div>
