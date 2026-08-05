@@ -17,7 +17,12 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.routes.prediction import router as prediction_router, set_model
 from backend.schemas.prediction import HealthResponse
-from backend.services.ml_service import load_saved_model, load_scaler
+from backend.services.ml_service import (
+    load_saved_model,
+    load_scaler,
+    load_encoders,
+    load_feature_order,
+)
 
 # ---------------------------------------------------------------------------
 # Lifespan — load model once at startup
@@ -25,17 +30,21 @@ from backend.services.ml_service import load_saved_model, load_scaler
 
 _model = None
 _scaler = None
+_encoders = None
+_feature_order = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load the ML model and scaler on startup."""
-    global _model, _scaler
+    """Load the ML model, scaler, encoders and feature order on startup."""
+    global _model, _scaler, _encoders, _feature_order
     try:
         _model = load_saved_model()
         _scaler = load_scaler()
-        set_model(_model, _scaler)
-        print("[INFO] Model and scaler loaded successfully.")
+        _encoders = load_encoders()
+        _feature_order = load_feature_order()
+        set_model(_model, _scaler, _encoders, _feature_order)
+        print("[INFO] Model, scaler, encoders and feature order loaded successfully.")
     except FileNotFoundError as exc:
         print(f"[WARNING] {exc} -- predictions will be unavailable until the model is trained.")
     yield

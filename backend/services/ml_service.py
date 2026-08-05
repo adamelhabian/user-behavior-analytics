@@ -26,7 +26,7 @@ logger.setLevel(logging.INFO)
 
 
 # ---------------------------------------------------------------------------
-# Model loading
+# Model / artifact loading
 # ---------------------------------------------------------------------------
 
 
@@ -70,60 +70,103 @@ def load_scaler(path: str | Path | None = None) -> Any:
     return scaler
 
 
+def load_encoders(path: str | Path | None = None) -> dict[str, Any]:
+    """Load the fitted label encoders from disk.
+
+    Returns:
+        Dictionary mapping column name → fitted LabelEncoder.
+        Empty dict if the file does not exist.
+    """
+    enc_path = Path(path) if path else MODELS_DIR / "encoders.joblib"
+    if not enc_path.exists():
+        logger.warning("Encoders file not found at %s — skipping", enc_path)
+        return {}
+
+    encoders = joblib.load(enc_path)
+    logger.info("Loaded encoders from %s (columns: %s)", enc_path, list(encoders.keys()))
+    return encoders
+
+
+def load_feature_order(path: str | Path | None = None) -> list[str]:
+    """Load the feature column order used during training.
+
+    Returns:
+        List of feature names in the exact order the model expects.
+    """
+    fo_path = Path(path) if path else MODELS_DIR / "feature_order.joblib"
+    if not fo_path.exists():
+        raise FileNotFoundError(f"Feature order not found at {fo_path}")
+
+    feature_order = joblib.load(fo_path)
+    logger.info("Loaded feature_order from %s (%d features)", fo_path, len(feature_order))
+    return feature_order
+
+
 # ---------------------------------------------------------------------------
 # Input validation & transformation
 # ---------------------------------------------------------------------------
 
-# Column order must match the training data exactly
-FEATURE_ORDER: list[str] = [
-    "device_type", "user_type", "marketing_channel", "product_category",
-    "unit_price", "quantity", "discount_percent", "discount_amount",
-    "pages_viewed", "time_on_site_sec", "added_to_cart",
-    "rating", "payment_method",
-    "visit_day", "visit_month", "visit_weekday", "visit_season",
-    "session_duration_bucket", "location",
-    # Derived features (created during feature engineering)
-    "engagement_score", "discount_ratio",
-]
 
-NUMERICAL_COLS_TO_SCALE: list[str] = [
-    "unit_price", "quantity", "discount_percent", "discount_amount",
-    "pages_viewed", "time_on_site_sec", "added_to_cart",
-    "rating", "visit_day", "visit_month", "visit_weekday",
-    "location", "engagement_score", "discount_ratio",
-]
-
-
-def validate_input(data: dict[str, Any], scaler: Any = None) -> np.ndarray:
+def validate_input(
+    data: dict[str, Any],
+    scaler: Any = None,
+    encoders: dict[str, Any] | None = None,
+    feature_order: list[str] | None = None,
+) -> np.ndarray:
     """Transform raw user input into a model-ready feature array.
 
     Steps:
         1. Create derived features.
-        2. Arrange columns in training order.
-        3. Apply scaler if provided.
+        2. Apply label encoders to categorical columns.
+        3. Arrange columns in training order.
+        4. Apply scaler if provided.
 
     Args:
         data: Dictionary of user features (from Pydantic model).
         scaler: Fitted :class:`StandardScaler`.  If ``None``, scaling
             is skipped.
+        encoders: Dict of ``{col_name: fitted LabelEncoder}`` saved
+            during training.  If ``None``, no encoding is applied.
+        feature_order: List of column names in the exact order the
+            model was trained on.
 
     Returns:
-        2-D NumPy array of shape ``(1, n_features)``.
+        pandas DataFrame of shape ``(1, n_features)`` with proper column names.
     """
-    # Create derived features
+    # 1. Create derived features
     data["engagement_score"] = data["pages_viewed"] * data["time_on_site_sec"]
     data["discount_ratio"] = data["discount_amount"] / (data["unit_price"] * data["quantity"] + 1)
 
-    # Build DataFrame in correct column order
-    df = pd.DataFrame([data])
-    df = df.reindex(columns=FEATURE_ORDER, fill_value=0)
+    # 2. Apply label encoders to any categorical columns that need it
+    if encoders:
+        for col, le in encoders.items():
+            if col in data:
+                raw_val = str(data[col])
+                # If the value is already in the encoder's known classes, transform it
+                if raw_val in le.classes_:
+                    data[col] = int(le.transform([raw_val])[0])
+                else:
+                    # Value is already an integer (pre-encoded by the frontend)
+                    logger.debug("Column %s value %r not in encoder classes, keeping as-is", col, raw_val)
 
-    # Scale numerical columns
+    # 3. Build DataFrame in correct column order
+    if feature_order is None:
+        # Fallback: load from disk
+        feature_order = load_feature_order()
+
+    df = pd.DataFrame([data])
+    df = df.reindex(columns=feature_order, fill_value=0)
+
+    # 4. Scale numerical columns using the scaler's own feature list
     if scaler is not None:
-        cols_to_scale = [c for c in NUMERICAL_COLS_TO_SCALE if c in df.columns]
+        if hasattr(scaler, "feature_names_in_"):
+            cols_to_scale = [c for c in scaler.feature_names_in_ if c in df.columns]
+        else:
+            # Fallback for older scikit-learn versions
+            cols_to_scale = [c for c in feature_order if c in df.columns]
         df[cols_to_scale] = scaler.transform(df[cols_to_scale])
 
-    return df.values
+    return df
 
 
 # ---------------------------------------------------------------------------
@@ -131,13 +174,13 @@ def validate_input(data: dict[str, Any], scaler: Any = None) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 
-def make_prediction(model: Any, features: np.ndarray) -> dict[str, Any]:
+def make_prediction(model: Any, features: np.ndarray | pd.DataFrame) -> dict[str, Any]:
     """Generate a prediction from the model.
 
     Args:
         model: Trained estimator with ``predict`` and
             ``predict_proba`` methods.
-        features: 2-D feature array of shape ``(1, n_features)``.
+        features: 2-D feature array or DataFrame of shape ``(1, n_features)``.
 
     Returns:
         Dictionary with ``prediction`` (int) and ``probability`` (float).
