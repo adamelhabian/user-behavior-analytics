@@ -1,6 +1,6 @@
-\# User Behavior Analytics - End-to-End ML Web Application
+# User Behavior Analytics - End-to-End ML Web Application
 
-\## Project Role
+## Project Role
 
 You are a Senior Machine Learning Engineer and Backend Developer.
 
@@ -8,39 +8,32 @@ Your responsibility is to help me build this project step by step from data proc
 
 Follow the project requirements below.
 
-\---
+---
 
-\# 1. Project Overview
+# 1. Project Overview
 
-\## Project Name
+## Project Name
 
 User Behavior Analytics Platform
 
-\## Description
+## Description
 
 Build an end-to-end machine learning web application that analyzes user behavior data and predicts user actions using a Machine Learning model.
 
 The application should include:
 
-\- Data processing pipeline
+- Data collection & processing pipeline
+- Exploratory Data Analysis
+- Feature engineering (derived features, encoding, scaling)
+- Machine learning model development (varied predictive models like Logistic Regression)
+- Detailed model evaluation (classification report, confusion matrices)
+- FastAPI backend (REST API, input validation, dynamic artifact loading)
+- Frontend interface
+- Prediction visualization (probability gauges and interactive forms)
 
-\- Exploratory Data Analysis
+---
 
-\- Feature engineering
-
-\- Machine learning model development
-
-\- Model evaluation
-
-\- FastAPI backend
-
-\- Frontend interface
-
-\- Prediction visualization
-
-\---
-
-\# 2. Business Problem
+# 2. Business Problem
 
 E-commerce companies need to understand user behavior to improve conversion rates.
 
@@ -48,581 +41,298 @@ The system should analyze user interactions and predict whether a user is likely
 
 The goal is to help businesses:
 
-\- Understand customers
+- Understand customers
+- Identify valuable users
+- Improve marketing decisions
+- Increase conversion rate
 
-\- Identify valuable users
+---
 
-\- Improve marketing decisions
-
-\- Increase conversion rate
-
-\---
-
-\# 3. Project Objective
+# 3. Project Objective
 
 Create a prototype product that demonstrates the complete machine learning lifecycle:
 
 Data Collection
-
 ↓
-
 Data Processing
-
 ↓
-
 EDA
-
 ↓
-
 Feature Engineering
-
 ↓
-
 Model Training
-
 ↓
-
 Evaluation
-
 ↓
-
 Deployment
-
 ↓
-
 User Interaction
 
-\---
+---
 
-\# 4. Technology Stack
+# 4. Technology Stack
 
-\## Machine Learning
+## Machine Learning
 
-\- Python
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- XGBoost
+- Matplotlib
+- Seaborn
+- Joblib
+- Jupyter
 
-\- Pandas
+## Backend
 
-\- NumPy
+- FastAPI
+- Uvicorn
+- Pydantic
 
-\- Scikit-learn
+## Frontend
 
-\- Matplotlib
+- HTML5
+- CSS3
+- JavaScript (Vanilla ES6+)
 
-\- Seaborn
+## Development Tools
 
-\- Joblib
+- VS Code
+- Git
+- GitHub
+- Jupyter Notebook
 
-\## Backend
+---
 
-\- FastAPI
-
-\- Uvicorn
-
-\- Pydantic
-
-\## Frontend
-
-\- HTML
-
-\- CSS
-
-\- JavaScript
-
-\## Development Tools
-
-\- VS Code
-
-\- Git
-
-\- GitHub
-
-\- Jupyter Notebook
-
-\---
-
-\# 5. System Architecture
+# 5. System Architecture
 
 User
-
 ↓
-
 Frontend (HTML/CSS/JS)
-
 ↓
-
 FastAPI Backend
-
 ↓
-
 Machine Learning Service
-
 ↓
-
-Saved ML Model
-
+Saved ML Model (Logistic Regression) + Artifacts (Scaler, Encoders, Feature Order)
 ↓
-
 Prediction Result
 
-\---
+---
 
-\# 6. Project Structure
+# 6. Project Structure
 
+```text
 user-behavior-analytics/
-
-│
-
 ├── data/
-
-│ ├── raw/
-
-│ └── processed/
-
-│
-
+│   ├── raw/
+│   └── processed/
 ├── notebooks/
-
-│ └── simple_pipeline.ipynb
-
-│
-
+│   ├── 01_data_collection.ipynb
+│   ├── 02_feature_engineering.ipynb
+│   ├── 03_model_training.ipynb
+│   └── 04_evaluation.ipynb
 ├── scripts/
-
-│ └── backend_pipeline.py
-
-│
-
+│   └── backend_pipeline.py
 ├── models/
-
-│ └── model.joblib
-
-│
-
-├── src/
-
-│ ├── data_processing.py
-
-│ ├── feature_engineering.py
-
-│ ├── model_training.py
-
-│ ├── evaluation.py
-
-│ └── utils.py
-
-│
-
-
-│
-
+│   ├── model.joblib
+│   ├── scaler.joblib
+│   ├── encoders.joblib
+│   └── feature_order.joblib
 ├── backend/
-
-│ ├── main.py
-
-│ ├── routes/
-
-│ ├── services/
-
-│ └── schemas/
-
-│
-
+│   ├── main.py
+│   ├── routes/
+│   │   └── prediction.py
+│   ├── services/
+│   │   └── ml_service.py
+│   └── schemas/
+│       └── prediction.py
 ├── frontend/
-
-│ ├── index.html
-
-│ ├── style.css
-
-│ └── script.js
-
-│
-
-
-
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
 ├── requirements.txt
-
 └── README.md
+```
 
-\---
+---
 
-\# 7. Development Phases
+# 7. Development Phases
 
-\# Phase 1: Dataset Loading
+# Phase 1: Data Collection
 
-\## Goal
+## Goal
 
-Load raw data and understand the dataset.
-
-Functions:
-
-\## load\_dataset()
-
-Purpose:
-
-Load dataset from CSV file.
-
-Input:
-
-file\_path
-
-Output:
-
-Pandas DataFrame
-
-\---
-
-\## get\_dataset\_information()
-
-Purpose:
-
-Return:
-
-\- Shape
-
-\- Columns
-
-\- Data types
-
-\- Statistics
-
-Input:
-
-DataFrame
-
-Output:
-
-Dataset report
-
-\---
-
-\# Phase 2: Data Cleaning
-
-Functions:
-
-\## check\_missing\_values()
-
-Purpose:
-
-Detect missing values.
-
-Input:
-
-DataFrame
-
-Output:
-
-Missing values report
-
-\## remove\_duplicates()
-
-Purpose:
-
-Remove duplicate rows.
-
-Input:
-
-DataFrame
-
-Output:
-
-Clean DataFrame
-
-\## clean\_data()
-
-Purpose:
-
-Apply complete cleaning pipeline.
+Load raw data and clean it.
 
 Tasks:
+- Load dataset from CSV file using Pandas.
+- Detect and remove missing values (impute median/mode).
+- Remove duplicate rows.
+- Drop irrelevant identifiers, review texts, and data leakage features (revenue, cart abandoned, etc).
 
-\- Missing values handling
+---
 
-\- Duplicate removal
+# Phase 2: Feature Engineering
 
-\- Data type fixing
+## Goal
 
-Output:
+Perform Exploratory Data Analysis (EDA) and engineer new features.
 
-Clean dataset
+Tasks:
+- Generate statistics (Mean, Median, Distribution).
+- Plot feature distributions and analyze target variable.
+- Create new derived features (e.g., `engagement_score`, `discount_ratio`).
 
-\---
+---
 
-\# Phase 3: Exploratory Data Analysis
+# Phase 3: Model Training
 
-Functions:
+## Goal
 
-\## generate\_statistics()
+Prepare data for machine learning and train multiple models.
 
-Generate:
+Tasks:
+- Encode categorical features (Label Encoding).
+- Scale numerical features (Standard Scaling).
+- Split dataset (Train/Test Split).
+- Train baseline and advanced models (Logistic Regression, Decision Tree, Random Forest, Gradient Boosting, XGBoost).
+- Select the best model that provides meaningful probabilistic predictions (e.g. Logistic Regression).
 
-\- Mean
+---
 
-\- Median
+# Phase 4: Evaluation
 
-\- Distribution
+## Goal
 
-\---
+Evaluate the best model and persist artifacts.
 
-\## plot\_feature\_distribution()
+Tasks:
+- Generate Classification Report (Accuracy, Precision, Recall, F1-Score).
+- Plot Confusion Matrix.
+- Save trained model, scaler, label encoders, and feature order using Joblib.
 
-Create visualization for numerical features.
+---
 
-\---
-
-\## analyze\_target\_variable()
-
-Analyze class distribution.
-
-\---
-
-\## generate\_correlation\_matrix()
-
-Find relationships between features.
-
-\---
-
-\# Phase 4: Feature Engineering
-
-Functions:
-
-\## encode\_categorical\_features()
-
-Convert categorical data into numerical format.
-
-\## scale\_features()
-
-Apply feature scaling.
-
-\## create\_new\_features()
-
-Generate useful features.
-
-\## prepare\_training\_data()
-
-Prepare final dataset for ML.
-
-\---
-
-\# Phase 5: Machine Learning
-
-\## Models To Implement
-
-\- Logistic Regression
-
-\- Decision Tree
-
-\- Random Forest
-
-\---
-
-Functions:
-
-\## split\_data()
-
-Input:
-
-Dataset
-
-Output:
-
-X\_train
-
-X\_test
-
-y\_train
-
-y\_test
-
-\---
-
-\## train\_model()
-
-Input:
-
-Training data
-
-Output:
-
-Trained model
-
-\---
-
-\## evaluate\_model()
-
-Metrics:
-
-\- Accuracy
-
-\- Precision
-
-\- Recall
-
-\- F1 Score
-
-\- Confusion Matrix
-
-\---
-
-\## compare\_models()
-
-Compare all trained models.
-
-\---
-
-\## save\_model()
-
-Save best model using Joblib.
-
-\---
-
-\# Phase 6: FastAPI Backend
+# Phase 5: FastAPI Backend
 
 Create REST API.
 
-\## Endpoints
+## Endpoints
 
-\## GET /
+## GET /
 
 Purpose:
-
 API health check
 
-\---
+---
 
-\## POST /predict
+## POST /predict
 
 Purpose:
-
 Predict user behavior.
 
 Input:
-
-User features
+User features (validated by Pydantic)
 
 Output:
+Prediction result (label, probability, confidence level)
 
-Prediction result
-
-\---
+---
 
 Functions:
 
-\## load\_saved\_model()
+## load_saved_model(), load_scaler(), load_encoders(), load_feature_order()
 
-Load ML model.
+Load ML artifacts dynamically.
 
-\## validate\_input()
+## validate_input()
 
-Validate user data.
+Validate user data, dynamically apply encoders and scaler, and reorder features to match training.
 
-\## make\_prediction()
+## make_prediction()
 
 Generate prediction.
 
-\## format\_response()
+## format_response()
 
 Return API response.
 
-\---
+---
 
-\# Phase 7: Frontend
+# Phase 6: Frontend
 
 Requirements:
 
 Create:
-
-\- Input form
-
-\- Prediction button
-
-\- Result section
-
-\- Visualization area
+- Input form
+- Prediction button
+- Result section
+- Visualization area (Probability Gauge)
 
 JavaScript Functions:
 
-\## send\_prediction\_request()
+## send_prediction_request()
 
 Send request to FastAPI.
 
-\## display\_prediction()
+## display_prediction()
 
 Display result.
 
-\## handle\_errors()
 ## handle_errors()
 
 Handle API errors.
 
 ---
 
--
-
 # Coding Rules
 
 Follow:
 
+- PEP8
+- Type hints
+- Functions must have docstrings
+- Separate responsibilities
+- Do not write everything in one file
+- Use meaningful names
 
-\- PEP8
+---
 
-\- Type hints
-
-\- Functions must have docstrings
-
-\- Separate responsibilities
-
-\- Do not write everything in one file
-
-\- Use meaningful names
-
-\---
-
-\# Git Workflow
+# Git Workflow
 
 Commit after every milestone:
 
 Example:
 
 git commit -m "Complete data preprocessing"
-
 git commit -m "Train first machine learning models"
-
 git commit -m "Create FastAPI prediction endpoint"
 
-\---
+---
 
-\# Future Improvements
+# Future Improvements
 
 Possible Version 2:
 
-\- Database integration
+- Database integration
+- User authentication
+- Dashboard
+- Docker
+- Cloud deployment
+- Real-time tracking
+- Recommendation system
+- Customer segmentation
 
-\- User authentication
+---
 
-\- Dashboard
-
-\- Docker
-
-\- Cloud deployment
-
-\- Real-time tracking
-
-\- Recommendation system
-
-\- Customer segmentation
-
-\---
-
-\# Final Goal
+# Final Goal
 
 Build a complete ML prototype that demonstrates:
 
 Machine Learning knowledge
-
 +
-
 Software Engineering practices
-
 +
-
 Ability to transform a model into a usable application.

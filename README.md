@@ -7,17 +7,18 @@ An end-to-end Machine Learning web application that analyzes e-commerce user beh
 ## 📌 Project Overview
 
 This project demonstrates the complete Machine Learning lifecycle in a simplified, highly efficient architecture:
-1. **Data Processing & Cleaning**: Handles missing values, duplicates, and data type coercion directly using Pandas.
-2. **Feature Engineering**: Categorical encoding, standard feature scaling, and derived feature creation to improve predictive power.
-3. **Machine Learning Development**: Automatically trains and compares multiple models including Logistic Regression, Decision Tree, Random Forest, Gradient Boosting, and XGBoost, selecting the absolute best one based on F1-Score.
-4. **FastAPI Backend**: REST API for real-time inference with strict input validation via Pydantic.
-5. **Interactive Frontend**: Modern, responsive UI with glassmorphism aesthetics and an animated probability gauge.
+1. **Data Collection & Cleaning**: Handles missing values, duplicates, and data type coercion directly using Pandas, and drops data-leakage features.
+2. **Feature Engineering & EDA**: Exploratory data analysis, categorical encoding, standard feature scaling, and derived feature creation to improve predictive power.
+3. **Machine Learning Development**: Automatically trains and compares multiple models including Logistic Regression, Decision Tree, Random Forest, Gradient Boosting, and XGBoost, selecting the best one for varied probabilistic predictions (Logistic Regression).
+4. **Detailed Evaluation**: Generates a full classification report, confusion matrix, and saves artifacts for deployment.
+5. **FastAPI Backend**: REST API for real-time inference with strict input validation via Pydantic, dynamic loading of model artifacts (scaler, encoders, feature order).
+6. **Interactive Frontend**: Modern, responsive UI with glassmorphism aesthetics and an animated probability gauge.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Machine Learning**: Python, Pandas, NumPy, Scikit-learn, XGBoost, Matplotlib, Seaborn, Joblib
+- **Machine Learning**: Python, Pandas, NumPy, Scikit-learn, XGBoost, Matplotlib, Seaborn, Joblib, Jupyter
 - **Backend**: FastAPI, Uvicorn, Pydantic
 - **Frontend**: HTML5, CSS3, JavaScript (Vanilla ES6+)
 - **Version Control**: Git
@@ -34,13 +35,17 @@ user-behavior-analytics/
 │   ├── raw/                      
 │   └── processed/                
 ├── notebooks/
-│   └── simple_pipeline.ipynb     
+│   ├── 01_data_collection.ipynb
+│   ├── 02_feature_engineering.ipynb
+│   ├── 03_model_training.ipynb
+│   └── 04_evaluation.ipynb
 ├── scripts/
 │   └── backend_pipeline.py      
 ├── models/
 │   ├── model.joblib              
 │   ├── scaler.joblib             
-│   └── encoders.joblib           
+│   ├── encoders.joblib           
+│   └── feature_order.joblib
 ├── backend/
 │   ├── main.py                   
 │   ├── routes/
@@ -87,15 +92,19 @@ pip install -r requirements.txt
 
 ### 3. Train the Model
 
-To run the complete data processing, feature engineering, and model training pipeline from scratch:
+You can either run the complete data processing, feature engineering, and model training pipeline from scratch via the provided script:
 
 ```bash
 python scripts/backend_pipeline.py
 ```
 
-This will automatically evaluate multiple models, select the best one, and save the model alongside the preprocessed dataset into the `models/` and `data/` directories, ready for the API to consume.
+Or you can step through the interactive notebooks in the `notebooks/` directory:
+- `01_data_collection.ipynb`
+- `02_feature_engineering.ipynb`
+- `03_model_training.ipynb`
+- `04_evaluation.ipynb`
 
-*(Alternatively, you can run the cells in `notebooks/simple_pipeline.ipynb` to view the steps interactively.)*
+This will train models, evaluate them, and save the artifacts (`model.joblib`, `scaler.joblib`, `encoders.joblib`, `feature_order.joblib`) into the `models/` directory, ready for the API to consume.
 
 ---
 
