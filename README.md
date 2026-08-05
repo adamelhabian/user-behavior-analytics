@@ -31,29 +31,29 @@ The project has been streamlined for maximum readability and minimal clutter:
 ```text
 user-behavior-analytics/
 ├── data/
-│   ├── raw/                      # Raw Ecommerce.csv dataset
-│   └── processed/                # Post-pipeline processed CSV
+│   ├── raw/                      
+│   └── processed/                
 ├── notebooks/
-│   └── simple_pipeline.ipynb     # Interactive, end-to-end scratch notebook
+│   └── simple_pipeline.ipynb     
 ├── scripts/
-│   └── backend_pipeline.py       # Standalone training script for backend prep
+│   └── backend_pipeline.py      
 ├── models/
-│   ├── model.joblib              # The best selected ML model
-│   ├── scaler.joblib             # Feature scaler
-│   └── encoders.joblib           # Categorical label encoders
+│   ├── model.joblib              
+│   ├── scaler.joblib             
+│   └── encoders.joblib           
 ├── backend/
-│   ├── main.py                   # FastAPI application entry point
+│   ├── main.py                   
 │   ├── routes/
-│   │   └── prediction.py         # Prediction API endpoints
+│   │   └── prediction.py         
 │   ├── services/
-│   │   └── ml_service.py         # Data preparation and ML inference logic
+│   │   └── ml_service.py         
 │   └── schemas/
-│       └── prediction.py         # Pydantic validation schemas
+│       └── prediction.py         
 ├── frontend/
-│   ├── index.html                # Main UI
-│   ├── style.css                 # Glassmorphism styling
-│   └── script.js                 # API interaction logic
-├── requirements.txt              # Python dependencies
+│   ├── index.html                
+│   ├── style.css                 
+│   └── script.js                 
+├── requirements.txt              
 ├── .gitignore
 └── README.md
 ```
