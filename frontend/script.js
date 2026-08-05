@@ -188,3 +188,5 @@ form.addEventListener("submit", async (e) => {
         predictBtn.innerHTML = originalText;
     }
 });
+
+

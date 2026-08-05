@@ -11,6 +11,9 @@ from backend.schemas.prediction import (
     PredictionResponse,
     UserFeatures,
 )
+from fastapi.responses import JSONResponse
+import pandas as pd
+from pathlib import Path
 from backend.services.ml_service import (
     format_response,
     make_prediction,
@@ -64,20 +67,63 @@ async def predict(features: UserFeatures) -> PredictionResponse:
 
 @router.get(
     "/model-info",
-    response_model=ModelInfoResponse,
-    summary="Get model metadata",
+    summary="Get model parameters and metadata",
 )
-async def model_info() -> ModelInfoResponse:
-    """Return metadata about the currently loaded model."""
-    if _model is None:
-        raise HTTPException(status_code=503, detail="Model not loaded yet.")
+async def model_info():
+    """Return weights, intercept, and scaling parameters for the frontend."""
+    if _model is None or _scaler is None:
+        raise HTTPException(status_code=503, detail="Model/Scaler not loaded.")
+        
+    from backend.services.ml_service import FEATURE_ORDER, NUMERICAL_COLS_TO_SCALE
+    
+    # We want to send the raw weights and scaler params to the frontend
+    # so it can compute z = w * (x - mean)/scale + b interactively.
+    
+    features = []
+    
+    for i, col in enumerate(FEATURE_ORDER):
+        is_scaled = col in NUMERICAL_COLS_TO_SCALE
+        mean = 0.0
+        scale = 1.0
+        if is_scaled:
+            idx = NUMERICAL_COLS_TO_SCALE.index(col)
+            mean = float(_scaler.mean_[idx])
+            scale = float(_scaler.scale_[idx])
+            
+        weight = float(_model.coef_[0][i])
+        
+        features.append({
+            "name": col,
+            "weight": weight,
+            "is_scaled": is_scaled,
+            "mean": mean,
+            "scale": scale
+        })
+        
+    return {
+        "intercept": float(_model.intercept_[0]),
+        "features": features
+    }
 
-    return ModelInfoResponse(
-        model_type=type(_model).__name__,
-        n_features=_model.n_features_in_,
-        feature_names=(
-            _model.feature_names_in_.tolist()
-            if hasattr(_model, "feature_names_in_")
-            else []
-        ),
-    )
+@router.get("/data", summary="Get dataset sample")
+async def get_data():
+    """Return a sample of the raw dataset for the frontend table."""
+    data_path = Path(__file__).parent.parent.parent / "data" / "raw" / "Ecommerce.csv"
+    if not data_path.exists():
+        raise HTTPException(status_code=404, detail="Dataset not found")
+        
+    df = pd.read_csv(data_path).head(100)
+    # Fill NAs to avoid JSON serialization errors
+    for col in df.columns:
+        if df[col].dtype in ['float64', 'int64']:
+            df[col] = df[col].fillna(df[col].median())
+        else:
+            df[col] = df[col].fillna(df[col].mode()[0])
+            
+    # Drop useless cols
+    useless_columns = ["customer_id", "session_id", "product_id", "visit_date", "review_text"]
+    leakage_columns = ["revenue", "revenue_normalized", "review_helpful_votes", "cart_abandoned"]
+    columns_to_drop = [col for col in useless_columns + leakage_columns if col in df.columns]
+    df = df.drop(columns=columns_to_drop)
+    
+    return JSONResponse(content=df.to_dict(orient="records"))

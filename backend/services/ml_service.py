@@ -14,9 +14,15 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.utils import MODELS_DIR, setup_logger
-
-logger = setup_logger(__name__)
+import logging
+MODELS_DIR = Path(__file__).parent.parent.parent / "models"
+logger = logging.getLogger(__name__)
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    formatter = logging.Formatter("%(asctime)s | %(name)s | %(levelname)s | %(message)s")
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+logger.setLevel(logging.INFO)
 
 
 # ---------------------------------------------------------------------------
@@ -72,21 +78,19 @@ def load_scaler(path: str | Path | None = None) -> Any:
 FEATURE_ORDER: list[str] = [
     "device_type", "user_type", "marketing_channel", "product_category",
     "unit_price", "quantity", "discount_percent", "discount_amount",
-    "revenue", "pages_viewed", "time_on_site_sec", "added_to_cart",
-    "cart_abandoned", "rating", "review_helpful_votes", "payment_method",
+    "pages_viewed", "time_on_site_sec", "added_to_cart",
+    "rating", "payment_method",
     "visit_day", "visit_month", "visit_weekday", "visit_season",
-    "session_duration_bucket", "revenue_normalized", "location",
+    "session_duration_bucket", "location",
     # Derived features (created during feature engineering)
-    "engagement_score", "discount_ratio", "revenue_per_page", "is_high_value",
+    "engagement_score", "discount_ratio",
 ]
 
 NUMERICAL_COLS_TO_SCALE: list[str] = [
     "unit_price", "quantity", "discount_percent", "discount_amount",
-    "revenue", "pages_viewed", "time_on_site_sec", "added_to_cart",
-    "cart_abandoned", "rating", "review_helpful_votes",
-    "visit_day", "visit_month", "visit_weekday",
-    "revenue_normalized", "location",
-    "engagement_score", "discount_ratio", "revenue_per_page",
+    "pages_viewed", "time_on_site_sec", "added_to_cart",
+    "rating", "visit_day", "visit_month", "visit_weekday",
+    "location", "engagement_score", "discount_ratio",
 ]
 
 
@@ -109,9 +113,6 @@ def validate_input(data: dict[str, Any], scaler: Any = None) -> np.ndarray:
     # Create derived features
     data["engagement_score"] = data["pages_viewed"] * data["time_on_site_sec"]
     data["discount_ratio"] = data["discount_amount"] / (data["unit_price"] * data["quantity"] + 1)
-    data["revenue_per_page"] = data["revenue"] / (data["pages_viewed"] + 1)
-    median_revenue = 0  # Will use 0 as threshold for single predictions
-    data["is_high_value"] = 1 if data["revenue"] > median_revenue else 0
 
     # Build DataFrame in correct column order
     df = pd.DataFrame([data])

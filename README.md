@@ -6,68 +6,54 @@ An end-to-end Machine Learning web application that analyzes e-commerce user beh
 
 ## 📌 Project Overview
 
-This project demonstrates the complete Machine Learning lifecycle:
-1. **Data Processing & Cleaning**: Handles missing values, duplicates, and data type coercion.
-2. **Exploratory Data Analysis (EDA)**: Statistical analysis and feature visualization.
-3. **Feature Engineering**: Categorical encoding, standard feature scaling, and derived feature creation.
-4. **Machine Learning Development**: Models evaluated include Logistic Regression, Decision Tree, and Random Forest.
-5. **FastAPI Backend**: REST API for real-time inference with input validation via Pydantic.
-6. **Interactive Frontend**: Modern, responsive UI with glassmorphism aesthetics and animated probability gauge.
-7. **Automated Testing**: Unit and integration test suite using `pytest` and `httpx`.
+This project demonstrates the complete Machine Learning lifecycle in a simplified, highly efficient architecture:
+1. **Data Processing & Cleaning**: Handles missing values, duplicates, and data type coercion directly using Pandas.
+2. **Feature Engineering**: Categorical encoding, standard feature scaling, and derived feature creation to improve predictive power.
+3. **Machine Learning Development**: Automatically trains and compares multiple models including Logistic Regression, Decision Tree, Random Forest, Gradient Boosting, and XGBoost, selecting the absolute best one based on F1-Score.
+4. **FastAPI Backend**: REST API for real-time inference with strict input validation via Pydantic.
+5. **Interactive Frontend**: Modern, responsive UI with glassmorphism aesthetics and an animated probability gauge.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Machine Learning**: Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Joblib
+- **Machine Learning**: Python, Pandas, NumPy, Scikit-learn, XGBoost, Matplotlib, Seaborn, Joblib
 - **Backend**: FastAPI, Uvicorn, Pydantic
 - **Frontend**: HTML5, CSS3, JavaScript (Vanilla ES6+)
-- **Testing & Tools**: Pytest, HTTPX, Git
+- **Version Control**: Git
 
 ---
 
 ## 📁 Project Structure
 
+The project has been streamlined for maximum readability and minimal clutter:
+
 ```text
 user-behavior-analytics/
 ├── data/
-│   ├── raw/
-│   │   └── Ecommerce.csv
-│   └── processed/
-│       └── processed_data.csv
+│   ├── raw/                      # Raw Ecommerce.csv dataset
+│   └── processed/                # Post-pipeline processed CSV
 ├── notebooks/
-│   ├── 01_data_understanding.ipynb
-│   ├── 02_eda.ipynb
-│   ├── 03_preprocessing.ipynb
-│   └── 04_model_training.ipynb
-├── src/
-│   ├── data_processing.py
-│   ├── feature_engineering.py
-│   ├── model_training.py
-│   ├── evaluation.py
-│   └── utils.py
+│   └── simple_pipeline.ipynb     # Interactive, end-to-end scratch notebook
+├── scripts/
+│   └── backend_pipeline.py       # Standalone training script for backend prep
 ├── models/
-│   ├── model.joblib
-│   ├── scaler.joblib
-│   └── encoders.joblib
+│   ├── model.joblib              # The best selected ML model
+│   ├── scaler.joblib             # Feature scaler
+│   └── encoders.joblib           # Categorical label encoders
 ├── backend/
-│   ├── main.py
+│   ├── main.py                   # FastAPI application entry point
 │   ├── routes/
-│   │   └── prediction.py
+│   │   └── prediction.py         # Prediction API endpoints
 │   ├── services/
-│   │   └── ml_service.py
+│   │   └── ml_service.py         # Data preparation and ML inference logic
 │   └── schemas/
-│       └── prediction.py
+│       └── prediction.py         # Pydantic validation schemas
 ├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── tests/
-│   ├── test_data_processing.py
-│   ├── test_model.py
-│   └── test_api.py
-├── train.py
-├── requirements.txt
+│   ├── index.html                # Main UI
+│   ├── style.css                 # Glassmorphism styling
+│   └── script.js                 # API interaction logic
+├── requirements.txt              # Python dependencies
 ├── .gitignore
 └── README.md
 ```
@@ -101,33 +87,31 @@ pip install -r requirements.txt
 
 ### 3. Train the Model
 
-To run the complete data processing, feature engineering, and model training pipeline:
+To run the complete data processing, feature engineering, and model training pipeline from scratch:
 
 ```bash
-python train.py
+python scripts/backend_pipeline.py
 ```
 
-This will save the best-performing model to `models/model.joblib` and the preprocessed dataset to `data/processed/processed_data.csv`.
+This will automatically evaluate multiple models, select the best one, and save the model alongside the preprocessed dataset into the `models/` and `data/` directories, ready for the API to consume.
+
+*(Alternatively, you can run the cells in `notebooks/simple_pipeline.ipynb` to view the steps interactively.)*
 
 ---
 
 ## 🌐 Running the Web Application
 
-Start the FastAPI development server:
+The application is served by a **FastAPI** backend, which also hosts the static HTML/JS/CSS frontend.
 
+### Start the Application
+
+1. Start the FastAPI backend:
 ```bash
-uvicorn backend.main:app --reload --port 8000
+python -m uvicorn backend.main:app --reload
 ```
 
-- **Interactive API Documentation (Swagger)**: Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **Frontend Dashboard**: Open [http://127.0.0.1:8000/app/](http://127.0.0.1:8000/app/) in your browser.
+2. **Access the Web Interface:**
+Open your browser and navigate to:
+**[http://localhost:8000/app/](http://localhost:8000/app/)**
 
----
-
-## 🧪 Running Tests
-
-Execute the automated test suite with pytest:
-
-```bash
-pytest tests/ -v
-```
+*(Note: The API documentation is available at `http://localhost:8000/docs`)*

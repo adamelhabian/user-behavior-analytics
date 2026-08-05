@@ -251,18 +251,28 @@ body {
 }
 .form-group input,
 .form-group select {
-    background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm); padding: 0.55rem 0.75rem;
     color: var(--text-primary); font-family: var(--font); font-size: 0.9rem;
     transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
     outline: none;
+}
+.form-group input {
+    background: rgba(255,255,255,0.04);
+}
+.form-group select {
+    background: var(--bg-secondary);
+    cursor: pointer;
 }
 .form-group input:focus,
 .form-group select:focus {
     border-color: var(--accent-1);
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
 }
-.form-group select { cursor: pointer; }
+.form-group select option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
 
 /* ─── Results ─── */
 .results-col { display: flex; flex-direction: column; gap: var(--space-lg); position: sticky; top: 90px; }
@@ -322,6 +332,82 @@ body {
     to   { opacity: 1; transform: translateY(0); }
 }
 .fade-up { animation: fadeUp 0.5s var(--ease) forwards; }
+
+/* ─── EDA Section ─── */
+.eda-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--space-lg);
+}
+.eda-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-md);
+}
+.eda-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: var(--space-sm);
+    color: var(--accent-3);
+}
+.eda-card img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+/* ─── Visualization Section ─── */
+.vis-container {
+    text-align: center;
+    padding: var(--space-md);
+    margin: 0 auto;
+    max-width: 900px;
+}
+.vis-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ─── Sigmoid Section ─── */
+.sigmoid-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 700px;
+    margin: 0 auto;
+}
+#sigmoidCanvas {
+    max-width: 100%;
+    background: transparent;
+    border-radius: var(--radius-sm);
+}
+.sigmoid-controls {
+    width: 100%;
+    max-width: 400px;
+    margin-top: var(--space-lg);
+    text-align: center;
+}
+.sigmoid-controls label {
+    display: block;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-sm);
+}
+.sigmoid-controls input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+    margin-bottom: var(--space-md);
+}
+.sigmoid-result {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+.sigmoid-result strong {
+    color: var(--accent-1);
+}
 
 /* ─── Steps Grid ─── */
 .steps-grid {
