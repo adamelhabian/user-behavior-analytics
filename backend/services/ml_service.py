@@ -207,9 +207,11 @@ def format_response(prediction: int, probability: float) -> dict[str, Any]:
     """
     label = "Purchased" if prediction == 1 else "Not Purchased"
 
-    if probability >= 0.8:
+    confidence_prob = probability if prediction == 1 else (1.0 - probability)
+
+    if confidence_prob >= 0.8:
         confidence = "High"
-    elif probability >= 0.5:
+    elif confidence_prob >= 0.5:
         confidence = "Medium"
     else:
         confidence = "Low"
